@@ -12,14 +12,13 @@
         body { background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         .card-enter { animation: slideIn 0.3s ease-out forwards; opacity: 0; transform: translateY(10px); }
         @keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
-        /* 避免長按選取文字影響體驗 */
         .no-select { -webkit-user-select: none; user-select: none; }
     </style>
 </head>
 <body class="text-slate-800 pb-20 no-select">
 
-    <!-- 頂部導航與狀態列 -->
-    <div class="px-4 py-3 flex justify-between items-center">
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-lg">
+        <div class="px-4 py-3 flex justify-between items-center">
             <div class="flex flex-col">
                 <h1 class="text-lg font-bold truncate tracking-wide"><i class="fa-solid fa-person-snowboarding mr-2 text-blue-400"></i>北海道 BC 氣象雷達</h1>
                 <span id="permanentTimeDisplay" class="text-[11px] text-slate-400 mt-0.5 font-medium"><i class="fa-regular fa-clock mr-1"></i>尚未獲取數據</span>
@@ -36,8 +35,7 @@
         </div>
     </header>
 
-    <!-- 說明與圖例 -->
-    <div class="px-4 py-3 bg-white border-b border-slate-200 text-xs text-slate-600 flex flex-wrap gap-2 shadow-sm sticky top-[52px] z-40">
+    <div class="px-4 py-3 bg-white border-b border-slate-200 text-xs text-slate-600 flex flex-wrap gap-2 shadow-sm sticky top-[54px] z-40">
         <span class="font-bold text-slate-800 mr-1">風險圖例：</span>
         <span class="px-2 py-0.5 bg-red-100 text-red-700 rounded-full border border-red-200 font-medium">危險 (惡劣)</span>
         <span class="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full border border-yellow-200 font-medium">注意 (警戒)</span>
@@ -48,9 +46,7 @@
         </p>
     </div>
 
-    <!-- 行程列表容器 -->
     <main id="itineraryContainer" class="p-3 space-y-4 max-w-2xl mx-auto">
-        <!-- 初始載入動畫 -->
         <div class="text-center py-16 text-slate-400">
             <i class="fa-solid fa-satellite-dish fa-beat text-4xl mb-4 text-blue-400"></i>
             <p class="font-medium tracking-wide">正在連結氣象衛星獲取高山數據...</p>
@@ -58,8 +54,6 @@
     </main>
 
     <script>
-        // 行程資料 (包含特定海拔高度 elevation，0 代表不指定/市區平地)
-        // 由於我們預設從當天(4/3)抓取天氣，為確保API能抓到，這裡採用目標日期的每日預報
         const itinerary = [
             { 
                 date: "4月3日", desc: "白馬出發 -> 新潟港", targetDate: "2026-04-03",
@@ -132,31 +126,26 @@
             }
         ];
 
-        // --- 風險判斷輔助函數 ---
-        // 風速 (Open-Meteo 單位為 km/h，我們先轉為 m/s)
         function getWindColor(speedMs) {
             if (speedMs >= 15) return "bg-red-50 text-red-800 border-red-300 shadow-sm";
             if (speedMs >= 8) return "bg-yellow-50 text-yellow-800 border-yellow-300 shadow-sm";
             return "bg-green-50/50 text-green-700 border-green-100";
         }
 
-        // 氣溫
         function getTempColor(temp) {
-            if (temp <= -15) return "bg-red-50 text-red-800 border-red-300 shadow-sm"; // 極寒防凍傷
-            if (temp <= -10) return "bg-yellow-50 text-yellow-800 border-yellow-300 shadow-sm"; // 寒冷
-            if (temp >= 5) return "bg-orange-50 text-orange-800 border-orange-300 shadow-sm"; // 融雪/春雪風險
+            if (temp <= -15) return "bg-red-50 text-red-800 border-red-300 shadow-sm"; 
+            if (temp <= -10) return "bg-yellow-50 text-yellow-800 border-yellow-300 shadow-sm"; 
+            if (temp >= 5) return "bg-orange-50 text-orange-800 border-orange-300 shadow-sm"; 
             return "bg-blue-50/50 text-blue-700 border-blue-100";
         }
 
-        // 降雪量 (24小時累積 cm) Open-Meteo 單位就是 cm
         function getSnowColor(snowCm) {
-            if (snowCm >= 30) return "bg-red-50 text-red-800 border-red-300 shadow-sm"; // 深雪雪崩風險大增
-            if (snowCm >= 10) return "bg-yellow-50 text-yellow-800 border-yellow-300 shadow-sm"; // 中等降雪
-            if (snowCm === 0) return "bg-slate-50 text-slate-500 border-slate-200"; // 無雪
+            if (snowCm >= 30) return "bg-red-50 text-red-800 border-red-300 shadow-sm"; 
+            if (snowCm >= 10) return "bg-yellow-50 text-yellow-800 border-yellow-300 shadow-sm"; 
+            if (snowCm === 0) return "bg-slate-50 text-slate-500 border-slate-200"; 
             return "bg-cyan-50/50 text-cyan-700 border-cyan-100";
         }
 
-        // 根據 WMO 天氣代碼轉換描述與圖標
         function getWeatherDetails(code) {
             const map = {
                 0: { desc: "晴天", icon: "fa-sun text-orange-400" },
@@ -191,7 +180,6 @@
             return `${dateObj.getMonth()+1}/${dateObj.getDate()} ${dateObj.getHours().toString().padStart(2, '0')}:${dateObj.getMinutes().toString().padStart(2, '0')}`;
         }
 
-        // --- UI 操作 ---
         function updateUI(statusMsg, isOffline = false) {
             const banner = document.getElementById('statusBanner');
             const statusText = document.getElementById('statusText');
@@ -208,27 +196,30 @@
 
         function toggleLoading(isLoading) {
             const icon = document.getElementById('refreshIcon');
+            const container = document.getElementById('itineraryContainer');
             if(isLoading) {
                 icon.classList.add('fa-spin');
+                if (container.innerHTML.trim() === '') {
+                     container.innerHTML = `
+                        <div class="text-center py-16 text-slate-400">
+                            <i class="fa-solid fa-satellite-dish fa-beat text-4xl mb-4 text-blue-400"></i>
+                            <p class="font-medium tracking-wide">正在連結氣象衛星獲取高山數據...</p>
+                        </div>`;
+                }
             } else {
                 icon.classList.remove('fa-spin');
             }
         }
 
-        // 渲染主畫面
         function renderItinerary(weatherDataMap) {
             const container = document.getElementById('itineraryContainer');
             container.innerHTML = ''; 
-
-            // 獲取當前日期字串，用於判斷是否為過去日期
-            const todayStr = new Date().toISOString().split('T')[0];
 
             itinerary.forEach((day, index) => {
                 const card = document.createElement('div');
                 card.className = `card-enter bg-white rounded-xl shadow-sm border border-slate-200/60 overflow-hidden mb-5 relative`;
                 card.style.animationDelay = `${index * 0.05}s`;
 
-                // 卡片標題區
                 let innerHTML = `
                     <div class="bg-gradient-to-r from-slate-100 to-slate-50 px-4 py-3 border-b border-slate-200 flex justify-between items-center">
                         <div class="font-bold text-slate-800 text-[17px] tracking-tight">${day.date}</div>
@@ -238,9 +229,7 @@
                     </div>
                 `;
 
-                // 遍歷當天地點
                 day.locations.forEach((loc) => {
-                    // Open-Meteo API 查詢的 Key 是緯度、經度與海拔
                     const key = `${loc.lat},${loc.lon},${loc.elevation}`;
                     const wData = weatherDataMap[key];
                     
@@ -248,32 +237,28 @@
                     const headerBg = isMountainTop ? 'bg-indigo-50/50' : 'bg-slate-50/50';
                     const icon = isMountainTop ? '<i class="fa-solid fa-mountain text-indigo-500 mr-2"></i>' : '<i class="fa-solid fa-city text-slate-400 mr-2"></i>';
                     
-                    // 地點橫幅
                     innerHTML += `
                     <div class="px-4 py-2.5 ${headerBg} border-b border-slate-100/80 font-bold text-sm text-slate-700 flex justify-between items-center">
                         <div class="flex items-center">${icon}${loc.name}</div>
                         ${loc.elevation > 0 ? `<span class="text-[10px] bg-slate-200/70 text-slate-600 px-1.5 py-0.5 rounded font-mono border border-slate-300/50">Alt: ${loc.elevation}m</span>` : ''}
                     </div>`;
 
-                    // 尋找對應日期的預報數據
                     let forecastDay = null;
                     if (wData && wData.daily && wData.daily.time) {
                         const dateIndex = wData.daily.time.findIndex(t => t === day.targetDate);
                         
-                        // 如果找不到完全匹配的日期 (例如該日期已過，或超過16天預報極限)
                         if (dateIndex !== -1) {
                             forecastDay = {
                                 maxTemp: Math.round(wData.daily.temperature_2m_max[dateIndex]),
                                 minTemp: Math.round(wData.daily.temperature_2m_min[dateIndex]),
                                 maxApparent: Math.round(wData.daily.apparent_temperature_max[dateIndex]),
                                 minApparent: Math.round(wData.daily.apparent_temperature_min[dateIndex]),
-                                windSpeedMs: (wData.daily.wind_speed_10m_max[dateIndex] * (1000/3600)).toFixed(1), // km/h 轉 m/s
-                                snowfall: wData.daily.snowfall_sum[dateIndex] ? wData.daily.snowfall_sum[dateIndex].toFixed(1) : 0, // cm
+                                windSpeedMs: (wData.daily.wind_speed_10m_max[dateIndex] * (1000/3600)).toFixed(1),
+                                snowfall: wData.daily.snowfall_sum[dateIndex] ? wData.daily.snowfall_sum[dateIndex].toFixed(1) : 0,
                                 weatherCode: wData.daily.weather_code[dateIndex],
                                 isEstimated: false
                             };
                         } else {
-                            // 找不到日期，取最後一天的數據做為趨勢參考
                             const lastIdx = wData.daily.time.length - 1;
                             forecastDay = {
                                 maxTemp: Math.round(wData.daily.temperature_2m_max[lastIdx]),
@@ -283,7 +268,7 @@
                                 windSpeedMs: (wData.daily.wind_speed_10m_max[lastIdx] * (1000/3600)).toFixed(1),
                                 snowfall: wData.daily.snowfall_sum[lastIdx] ? wData.daily.snowfall_sum[lastIdx].toFixed(1) : 0,
                                 weatherCode: wData.daily.weather_code[lastIdx],
-                                isEstimated: true // 標記為趨勢
+                                isEstimated: true 
                             };
                         }
                     }
@@ -295,13 +280,11 @@
                             <div class="p-4 grid grid-cols-2 gap-2.5 bg-white border-b border-slate-100 last:border-0 relative">
                                 ${forecastDay.isEstimated ? '<div class="absolute top-2 right-2 text-[9px] bg-amber-100 text-amber-700 px-1 py-0.5 rounded border border-amber-200">長線趨勢預估</div>' : ''}
                                 
-                                <!-- 天氣概況 -->
                                 <div class="col-span-2 flex items-center mb-1">
                                     <i class="fa-solid ${weatherInfo.icon} text-2xl mr-3 w-8 text-center drop-shadow-sm"></i>
                                     <span class="text-[15px] font-bold text-slate-700">${weatherInfo.desc}</span>
                                 </div>
                                 
-                                <!-- 氣溫 (最高低溫與體感) -->
                                 <div class="border rounded-lg p-2.5 flex flex-col justify-center ${getTempColor(forecastDay.minApparent)} transition-colors">
                                     <span class="text-[10px] uppercase font-bold text-slate-500/80 mb-1 flex items-center"><i class="fa-solid fa-temperature-arrow-down mr-1.5"></i>最高溫 / 最低溫</span>
                                     <div class="font-bold text-[17px] tracking-tight leading-none mb-1">
@@ -314,13 +297,11 @@
                                     </div>
                                 </div>
 
-                                <!-- 最大風速 -->
                                 <div class="border rounded-lg p-2.5 flex flex-col justify-center ${getWindColor(forecastDay.windSpeedMs)} transition-colors">
                                     <span class="text-[10px] uppercase font-bold text-slate-500/80 mb-1 flex items-center"><i class="fa-solid fa-wind mr-1.5"></i>最大陣風</span>
                                     <div class="font-bold text-[17px] tracking-tight">${forecastDay.windSpeedMs} <span class="text-[11px] font-medium opacity-70 ml-0.5">m/s</span></div>
                                 </div>
 
-                                <!-- 24h降雪預測 -->
                                 <div class="border rounded-lg p-2.5 flex flex-col justify-center ${getSnowColor(forecastDay.snowfall)} col-span-2 transition-colors">
                                     <div class="flex justify-between items-center">
                                         <span class="text-[10px] uppercase font-bold text-slate-500/80 flex items-center"><i class="fa-regular fa-snowflake mr-1.5"></i>24小時累積降雪預估</span>
@@ -339,13 +320,11 @@
             });
         }
 
-        // --- 核心獲取邏輯 (Open-Meteo API) ---
         async function fetchAllWeather() {
             toggleLoading(true);
             updateUI("正在向衛星請求氣象模型數據...");
             const weatherDataMap = {};
 
-            // 提取不重複的查詢條件
             const locSet = new Set();
             const queries = [];
             
@@ -360,10 +339,7 @@
             });
 
             try {
-                // Open-Meteo 支援一次查詢多個地點的 API，但為了代碼單純易懂且不超過長度限制，我們平行發送請求
-                // 請求參數：每日最高低溫、最高最低體感、最大風速、降雪量、天氣代碼。時區設為東京。
                 const fetchPromises = queries.map(async (q) => {
-                    // 若有 elevation，強制使用該海拔計算。免費版支援 16 天預報。
                     const url = `https://api.open-meteo.com/v1/forecast?latitude=${q.lat}&longitude=${q.lon}&elevation=${q.ele}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,snowfall_sum,wind_speed_10m_max&timezone=Asia%2FTokyo&forecast_days=16`;
                     const response = await fetch(url);
                     if (!response.ok) throw new Error(`API Error for ${q.key}`);
@@ -377,14 +353,16 @@
                     weatherDataMap[res.key] = res.data;
                 });
                 
-                // 存入 LocalStorage 供離線使用
                 localStorage.setItem('bcWeatherMeteoData', JSON.stringify(weatherDataMap));
                 localStorage.setItem('bcWeatherMeteoUpdate', new Date().toISOString());
                 
                 renderItinerary(weatherDataMap);
+                
                 const nowStr = formatTime(new Date());
                 document.getElementById('lastUpdated').innerText = nowStr;
-                document.getElementById('permanentTimeDisplay').innerHTML = `<i class="fa-regular fa-clock mr-1"></i>最後更新: ${nowStr}`;
+                const timeDisplay = document.getElementById('permanentTimeDisplay');
+                if(timeDisplay) timeDisplay.innerHTML = `<i class="fa-solid fa-check text-green-500 mr-1"></i>最後更新: ${nowStr}`;
+                
                 updateUI("氣象數據已同步完成", false);
                 
                 setTimeout(() => { 
@@ -392,22 +370,31 @@
                     toggleLoading(false);
                 }, 2500);
 
-            const timeObj = cachedTime ? new Date(cachedTime) : new Date();
+            } catch (error) {
+                console.error("Fetch Error:", error);
+                const cachedData = localStorage.getItem('bcWeatherMeteoData');
+                const cachedTime = localStorage.getItem('bcWeatherMeteoUpdate');
+                
+                if (cachedData) {
+                    renderItinerary(JSON.parse(cachedData));
+                    const timeObj = cachedTime ? new Date(cachedTime) : new Date();
                     const offlineStr = formatTime(timeObj);
+                    
                     document.getElementById('lastUpdated').innerText = offlineStr + " (離線)";
-                    document.getElementById('permanentTimeDisplay').innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>離線暫存: ${offlineStr}`;
+                    const timeDisplay = document.getElementById('permanentTimeDisplay');
+                    if(timeDisplay) timeDisplay.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i>離線數據: ${offlineStr}`;
+                    
                     updateUI("山區無訊號，目前顯示離線暫存數據", true);
                 } else {
+                    const timeDisplay = document.getElementById('permanentTimeDisplay');
+                    if(timeDisplay) timeDisplay.innerHTML = `<i class="fa-solid fa-xmark text-red-500 mr-1"></i>獲取失敗，請重試`;
                     updateUI("網路錯誤且無暫存數據，請至有訊號處重試", true);
                 }
                 toggleLoading(false);
             }
         }
 
-        // --- 初始化綁定 ---
         document.getElementById('refreshBtn').addEventListener('click', fetchAllWeather);
-        
-        // 頁面載入時觸發
         window.addEventListener('DOMContentLoaded', fetchAllWeather);
 
     </script>
