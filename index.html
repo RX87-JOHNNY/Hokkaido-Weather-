@@ -19,9 +19,11 @@
 <body class="text-slate-800 pb-20 no-select">
 
     <!-- 頂部導航與狀態列 -->
-    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-lg">
-        <div class="px-4 py-3 flex justify-between items-center">
-            <h1 class="text-lg font-bold truncate tracking-wide"><i class="fa-solid fa-person-snowboarding mr-2 text-blue-400"></i>北海道 BC 氣象雷達</h1>
+    <div class="px-4 py-3 flex justify-between items-center">
+            <div class="flex flex-col">
+                <h1 class="text-lg font-bold truncate tracking-wide"><i class="fa-solid fa-person-snowboarding mr-2 text-blue-400"></i>北海道 BC 氣象雷達</h1>
+                <span id="permanentTimeDisplay" class="text-[11px] text-slate-400 mt-0.5 font-medium"><i class="fa-regular fa-clock mr-1"></i>尚未獲取數據</span>
+            </div>
             <div class="flex space-x-2">
                 <button id="refreshBtn" class="text-white hover:text-blue-300 transition px-3 py-1.5 bg-slate-800 rounded-md shadow-sm border border-slate-700 active:scale-95 flex items-center">
                     <i class="fa-solid fa-rotate mr-1" id="refreshIcon"></i> <span class="text-sm font-medium">更新</span>
@@ -380,7 +382,9 @@
                 localStorage.setItem('bcWeatherMeteoUpdate', new Date().toISOString());
                 
                 renderItinerary(weatherDataMap);
-                document.getElementById('lastUpdated').innerText = formatTime(new Date());
+                const nowStr = formatTime(new Date());
+                document.getElementById('lastUpdated').innerText = nowStr;
+                document.getElementById('permanentTimeDisplay').innerHTML = `<i class="fa-regular fa-clock mr-1"></i>最後更新: ${nowStr}`;
                 updateUI("氣象數據已同步完成", false);
                 
                 setTimeout(() => { 
@@ -388,15 +392,10 @@
                     toggleLoading(false);
                 }, 2500);
 
-            } catch (error) {
-                console.error("Fetch Error:", error);
-                const cachedData = localStorage.getItem('bcWeatherMeteoData');
-                const cachedTime = localStorage.getItem('bcWeatherMeteoUpdate');
-                
-                if (cachedData) {
-                    renderItinerary(JSON.parse(cachedData));
-                    const timeObj = cachedTime ? new Date(cachedTime) : new Date();
-                    document.getElementById('lastUpdated').innerText = formatTime(timeObj) + " (離線)";
+            const timeObj = cachedTime ? new Date(cachedTime) : new Date();
+                    const offlineStr = formatTime(timeObj);
+                    document.getElementById('lastUpdated').innerText = offlineStr + " (離線)";
+                    document.getElementById('permanentTimeDisplay').innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 text-amber-500"></i>離線暫存: ${offlineStr}`;
                     updateUI("山區無訊號，目前顯示離線暫存數據", true);
                 } else {
                     updateUI("網路錯誤且無暫存數據，請至有訊號處重試", true);
